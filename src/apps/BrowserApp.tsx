@@ -99,7 +99,55 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ brand = 'edge' }) => {
     setSearchDraft(extractQuery(activeTab.url));
   }, [activeTab.id, activeTab.url]);
 
-  // Perform real live web search when activeTab contains ?q=...
+  const buildOfflineSearchPayload = (
+    q: string,
+    lang: 'ar' | 'en',
+  ): LiveSearchPayload => {
+    const lower = q.toLowerCase();
+    const matches = SIMULATED_PAGES.filter((p) => {
+      const hay = [
+        p.url,
+        p.titleAr,
+        p.titleEn,
+        p.summaryAr,
+        p.summaryEn,
+        ...p.sections.flatMap((sec) => [
+          sec.headingAr,
+          sec.headingEn,
+          sec.bodyAr,
+          sec.bodyEn,
+        ]),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(lower);
+    });
+
+    const sourcePages = matches.length > 0 ? matches : SIMULATED_PAGES.slice(0, 3);
+    const results = sourcePages.map((p) => ({
+      title: lang === 'ar' ? p.titleAr : p.titleEn,
+      url: p.url,
+      snippet: lang === 'ar' ? p.summaryAr : p.summaryEn,
+    }));
+
+    const summary =
+      matches.length > 0
+        ? lang === 'ar'
+          ? `نتائج البحث المحلية (بدون إنترنت) حول "${q}": تم العثور على ${matches.length} صفحة تدريبية مطابقة داخل نظام PC MASTER.`
+          : `Offline local results for "${q}": found ${matches.length} matching training pages inside PC MASTER.`
+        : lang === 'ar'
+        ? `يعمل المتصفح حالياً في الوضع المحلي الكامل بدون إنترنت. لا توجد نتائج ويب حية لـ "${q}" بدون اتصال، ويمكنك تصفح الدروس والملفات التدريبية المحلية أدناه.`
+        : `Browser is running in 100% offline mode. Live web search for "${q}" requires internet; local training pages and downloadable files are shown below.`;
+
+    return {
+      query: q,
+      summary,
+      results,
+      source: 'offline_local',
+    };
+  };
+
+  // Perform live web search when online, seamlessly falling back to local offline training pages in standalone APK
   useEffect(() => {
     const q = searchQuery.trim();
     if (!q || !wifiConnected) {
@@ -113,6 +161,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ brand = 'edge' }) => {
 
     const cacheKey = `${brand}:${language}:${q}`;
     if (lastFetchedQueryRef.current === cacheKey && liveSearch) {
+      return;
+    }
+
+    const isNativeOrOffline =
+      typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (isNativeOrOffline) {
+      lastFetchedQueryRef.current = cacheKey;
+      setLiveSearch(buildOfflineSearchPayload(q, language));
+      setLiveLoading(false);
+      setLiveError(null);
       return;
     }
 
@@ -131,6 +189,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ brand = 'edge' }) => {
       }),
     })
       .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('OFFLINE_STATIC_HOST');
+        }
         const data = (await res.json()) as LiveSearchPayload & { error?: string };
         if (!res.ok) {
           throw new Error(data.summary || data.error || 'Search error');
@@ -139,16 +201,12 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ brand = 'edge' }) => {
         setLiveSearch(data);
         setLiveLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         if (controller.signal.aborted) return;
+        lastFetchedQueryRef.current = cacheKey;
+        setLiveSearch(buildOfflineSearchPayload(q, language));
         setLiveLoading(false);
-        setLiveError(
-          err instanceof Error
-            ? err.message
-            : language === 'ar'
-            ? 'تعذر الاتصال بمحرك البحث.'
-            : 'Unable to reach search engine.',
-        );
+        setLiveError(null);
       });
 
     return () => controller.abort();

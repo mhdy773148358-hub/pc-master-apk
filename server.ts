@@ -468,6 +468,33 @@ Learner Question: ${question}`;
     void archive.finalize();
   });
 
+  // Stream ready signed Android APK if present inside android/pc-master-ready.apk
+  app.get('/api/project/download-apk', async (_req, res) => {
+    const androidBase = path.resolve(__dirname, 'android');
+    const apkPath = path.resolve(androidBase, 'pc-master-ready.apk');
+    if (!apkPath.startsWith(androidBase + path.sep)) {
+      return res.status(400).json({ error: 'INVALID_APK_PATH' });
+    }
+    try {
+      const stat = await fs.stat(apkPath);
+      if (!stat.isFile()) {
+        return res.status(404).json({ error: 'APK_NOT_BUILT' });
+      }
+      res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="pc-master-ready.apk"',
+      );
+      res.setHeader('Content-Length', String(stat.size));
+      return res.sendFile(apkPath);
+    } catch {
+      return res.status(404).json({
+        error: 'APK_NOT_BUILT',
+        message: 'APK file is not present locally; use the GitHub Release link.',
+      });
+    }
+  });
+
   // Push current codebase to user's GitHub repository via ephemeral Bearer token and trigger GitHub Actions APK build
   app.post('/api/github/push-and-build', async (req, res) => {
     const token = extractBearerToken(req.headers.authorization);
