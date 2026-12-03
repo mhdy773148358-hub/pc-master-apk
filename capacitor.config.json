@@ -1,0 +1,8 @@
+{
+  "appId": "com.pcmaster.simulator",
+  "appName": "PC MASTER",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

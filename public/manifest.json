@@ -1,0 +1,16 @@
+{
+  "name": "PC MASTER - Interactive Laptop Simulator",
+  "short_name": "PC MASTER",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "description": "Interactive Windows 10 Pro 3D laptop & computer engineering learning simulator",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

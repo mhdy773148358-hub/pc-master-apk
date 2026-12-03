@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PC MASTER — محاكي الكمبيوتر التفاعلي الشامل</title>
+    <meta
+      name="description"
+      content="Interactive 3D & 2D laptop and operating system simulator for learning computers by hands-on practice."
+    />
+    <meta property="og:title" content="PC MASTER" />
+    <meta
+      property="og:description"
+      content="Interactive 3D & 2D laptop and operating system simulator for learning computers by hands-on practice."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0284c7" />
+  </head>
+  <body class="bg-[#F4F6F9] text-slate-900 antialiased selection:bg-sky-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
