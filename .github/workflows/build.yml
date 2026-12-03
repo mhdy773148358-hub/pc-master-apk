@@ -15,11 +15,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -35,7 +34,7 @@ jobs:
 
       - name: Install dependencies and sync Capacitor Android
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
           npx cap sync android
 
@@ -70,6 +69,9 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+          if [ ! -d "$ANDROID_HOME/build-tools" ] || [ -z "$(ls -A "$ANDROID_HOME/build-tools" 2>/dev/null)" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
+          fi
           BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 \
             app/build/outputs/apk/release/app-release-unsigned.apk \
