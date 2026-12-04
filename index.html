@@ -3,23 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PC MASTER — محاكي الكمبيوتر التفاعلي الشامل</title>
+    <title>تعلم الكمبيوتر من الصفر</title>
     <meta
       name="description"
-      content="Interactive 3D & 2D laptop and operating system simulator for learning computers by hands-on practice."
+      content="محاكي تفاعلي ثلاثي الأبعاد لتعلم الكمبيوتر ونظام التشغيل من الصفر بالممارسة الفعلية."
     />
-    <meta property="og:title" content="PC MASTER" />
+    <meta property="og:title" content="تعلم الكمبيوتر من الصفر" />
     <meta
       property="og:description"
-      content="Interactive 3D & 2D laptop and operating system simulator for learning computers by hands-on practice."
+      content="محاكي تفاعلي ثلاثي الأبعاد لتعلم الكمبيوتر ونظام التشغيل من الصفر بالممارسة الفعلية."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:image" content="/icons/icon-512x512.png?v=20261204" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="تعلم الكمبيوتر من الصفر" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png?v=20261204" />
+    <link rel="shortcut icon" type="image/png" href="/icons/favicon-64.png?v=20261204" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png?v=20261204" />
+    <link rel="manifest" href="/manifest.json?v=20261204" />
+    <meta name="theme-color" content="#0369A1" />
   </head>
   <body class="bg-[#F4F6F9] text-slate-900 antialiased selection:bg-sky-600 selection:text-white">
     <div id="root"></div>
@@ -32,7 +37,14 @@
       );
       if ('serviceWorker' in navigator && !isNativeCapacitor) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
+          navigator.serviceWorker
+            .register('/sw.js?v=20261204')
+            .then((reg) => {
+              if (typeof reg.update === 'function') {
+                reg.update().catch(() => {});
+              }
+            })
+            .catch(() => {});
         });
       }
     </script>

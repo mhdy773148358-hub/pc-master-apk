@@ -1,6 +1,6 @@
 {
   "appId": "com.pcmaster.simulator",
-  "appName": "PC MASTER",
+  "appName": "تعلم الكمبيوتر من الصفر",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

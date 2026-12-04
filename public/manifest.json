@@ -1,26 +1,28 @@
 {
-  "name": "PC MASTER - Interactive Laptop Simulator",
-  "short_name": "PC MASTER",
+  "id": "/",
+  "name": "تعلم الكمبيوتر من الصفر",
+  "short_name": "تعلم الكمبيوتر من الصفر",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0284c7",
-  "description": "Interactive Windows 10 Pro 3D laptop & computer engineering learning simulator",
+  "background_color": "#0369A1",
+  "theme_color": "#0369A1",
+  "description": "محاكي تفاعلي ثلاثي الأبعاد لتعلم الكمبيوتر ونظام التشغيل من الصفر بالممارسة الفعلية.",
   "icons": [
     {
-      "src": "/pwa-192x192.png",
+      "src": "/icons/icon-192x192.png?v=20261204",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png",
+      "src": "/icons/icon-512x512.png?v=20261204",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-maskable-512x512.png",
+      "src": "/icons/icon-maskable-512x512.png?v=20261204",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
