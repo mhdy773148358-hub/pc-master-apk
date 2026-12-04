@@ -34,7 +34,12 @@ export const LaptopWorkstation: React.FC<LaptopWorkstationProps> = ({
         {/* Top Bezel Webcam & Hardware Quick Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 px-1 text-[11px] text-slate-300">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-slate-700 border border-slate-600" />
+            <img
+              src="/app-icon.png"
+              alt="PC MASTER"
+              referrerPolicy="no-referrer"
+              className="h-5 w-auto rounded object-contain shrink-0"
+            />
             <span className="font-semibold text-slate-200">PC MASTER Book 15</span>
             <span aria-hidden="true" className="text-slate-600">·</span>
             <span className="tabular-nums text-slate-400">

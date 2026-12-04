@@ -91,9 +91,15 @@ export default function App() {
           <button
             type="button"
             onClick={() => setMainSection('home')}
-            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            PC MASTER
+            <img
+              src="/app-icon.png"
+              alt="PC MASTER"
+              referrerPolicy="no-referrer"
+              className="h-8 w-auto rounded-lg object-contain bg-[#0369A1] border border-slate-200 shrink-0"
+            />
+            <span>PC MASTER</span>
           </button>
 
           {/* Zone 2: Concise Single-Line Nav Links */}

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Laptop,
   Play,
-  User,
 } from 'lucide-react';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { CURRICULUM_LEVELS } from '../../core/LearningEngine';
@@ -77,8 +76,13 @@ export const HomeDashboard: React.FC = () => {
         {/* Learner Account Card */}
         <div className="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-sky-600/25 border border-sky-500/40 flex items-center justify-center shrink-0">
-              <User className="w-6 h-6 text-sky-300" />
+            <div className="w-16 h-11 rounded-xl bg-[#0369A1] border border-sky-500/40 overflow-hidden flex items-center justify-center shrink-0">
+              <img
+                src="/app-icon.png"
+                alt="PC MASTER"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <label className="block text-[11px] text-slate-400">

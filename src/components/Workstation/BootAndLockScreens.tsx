@@ -6,7 +6,6 @@ import {
   Plug,
   Power,
   ShieldAlert,
-  User,
 } from 'lucide-react';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { TRAINING_PIN } from '../../core/DeviceEngine';
@@ -312,11 +311,16 @@ export const BootAndLockScreens: React.FC<BootAndLockScreensProps> = ({
         }`}
       >
         <div
-          className={`mx-auto rounded-full bg-sky-500/30 border border-sky-300/60 flex items-center justify-center ${
-            immersive3D ? 'w-10 h-10 mb-1.5' : 'w-12 h-12 mb-2'
+          className={`mx-auto rounded-xl overflow-hidden bg-[#0369A1] border border-sky-300/60 flex items-center justify-center ${
+            immersive3D ? 'w-14 h-9 mb-1.5' : 'w-20 h-14 mb-2'
           }`}
         >
-          <User className={immersive3D ? 'w-5 h-5 text-white' : 'w-6 h-6 text-white'} />
+          <img
+            src="/app-icon.png"
+            alt={learnerName}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain"
+          />
         </div>
         <h3 className="text-sm font-semibold">{learnerName}</h3>
         <p className="text-xs text-slate-200 mt-0.5 flex items-center justify-center gap-1">
