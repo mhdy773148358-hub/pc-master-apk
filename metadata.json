@@ -1,0 +1,6 @@
+{
+  "name": "PC MASTER",
+  "description": "Interactive 3D & 2D laptop and operating system simulator for learning computers by hands-on practice.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

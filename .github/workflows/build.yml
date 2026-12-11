@@ -1,0 +1,103 @@
+name: Build & Release Signed Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Android SDK (API 35 & Build Tools 35)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies and sync Capacitor Android
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm run build
+          npx cap sync android
+
+      - name: Prepare signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+            echo "KEYSTORE_PASS=$KEYSTORE_PASS" >> $GITHUB_ENV
+            echo "KEY_ALIAS=${KEY_ALIAS:-pcmaster}" >> $GITHUB_ENV
+            echo "KEY_PASS=${KEY_PASS:-$KEYSTORE_PASS}" >> $GITHUB_ENV
+          else
+            EPHEMERAL_PASS="ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            keytool -genkeypair -v \
+              -keystore android/app/release-key.jks \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias pcmaster \
+              -storepass "$EPHEMERAL_PASS" \
+              -keypass "$EPHEMERAL_PASS" \
+              -dname "CN=PC MASTER, OU=Mobile, O=PCMASTER, L=Riyadh, S=Riyadh, C=SA"
+            echo "KEYSTORE_PASS=$EPHEMERAL_PASS" >> $GITHUB_ENV
+            echo "KEY_ALIAS=pcmaster" >> $GITHUB_ENV
+            echo "KEY_PASS=$EPHEMERAL_PASS" >> $GITHUB_ENV
+          fi
+
+      - name: Build, align, and sign installable APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks app/release-key.jks \
+            --ks-pass "pass:$KEYSTORE_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --out pc-master-ready.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose pc-master-ready.apk
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-master-ready-apk
+          path: android/pc-master-ready.apk
+
+      - name: Publish GitHub Release APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PC MASTER v1.0.${{ github.run_number }} (Signed APK)
+          body: Ready-to-install signed Android APK built with Kotlin MediaProjectionManager screen recorder.
+          files: android/pc-master-ready.apk
