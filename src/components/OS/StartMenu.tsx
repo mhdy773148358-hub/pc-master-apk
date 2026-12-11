@@ -45,6 +45,7 @@ export const StartMenu: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [powerOpen, setPowerOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'apps' | 'tiles'>('apps');
 
   if (!startMenuOpen) return null;
 
@@ -101,7 +102,7 @@ export const StartMenu: React.FC = () => {
     <div
       dir="ltr"
       onClick={(e) => e.stopPropagation()}
-      className="absolute bottom-11 left-1 z-50 w-[min(560px,96%)] h-[368px] flex bg-[#1B1F27]/97 border border-slate-600/90 rounded-tr-xl shadow-2xl text-white overflow-hidden"
+      className="absolute bottom-11 left-1 z-50 w-[min(560px,calc(100%-0.5rem))] h-[min(368px,calc(100%-52px))] flex bg-[#1B1F27]/98 border border-slate-600/90 rounded-tr-xl shadow-2xl text-white overflow-hidden"
     >
       {/* 1. Windows 10 Left Sidebar Rail */}
       <div className="w-11 bg-[#14171E] border-r border-slate-700/80 flex flex-col items-center justify-between py-2.5 shrink-0 relative">
@@ -195,8 +196,26 @@ export const StartMenu: React.FC = () => {
       {/* 2. Middle Scrollable Windows 10 Pro Apps List */}
       <div
         dir={language === 'ar' ? 'rtl' : 'ltr'}
-        className="w-48 border-r border-slate-700/80 flex flex-col p-2 min-h-0"
+        className={`${
+          mobileTab === 'apps' ? 'flex flex-1' : 'hidden'
+        } sm:flex sm:flex-none sm:w-48 border-r border-slate-700/80 flex-col p-2 min-h-0`}
       >
+        <div className="sm:hidden flex items-center gap-1 mb-2 p-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileTab('apps')}
+            className="flex-1 py-1 rounded bg-[#0078D7] text-white font-semibold"
+          >
+            {language === 'ar' ? 'التطبيقات' : 'Apps'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('tiles')}
+            className="flex-1 py-1 rounded text-slate-300"
+          >
+            {language === 'ar' ? 'الاختصارات' : 'Tiles'}
+          </button>
+        </div>
         <div className="relative mb-2 shrink-0">
           <Search className="w-3.5 h-3.5 text-sky-400 absolute top-1/2 -translate-y-1/2 start-2.5" />
           <input
@@ -251,8 +270,26 @@ export const StartMenu: React.FC = () => {
       {/* 3. Right Windows 10 Pro Live Tiles Grid */}
       <div
         dir={language === 'ar' ? 'rtl' : 'ltr'}
-        className="flex-1 p-3 overflow-y-auto os-scroll flex flex-col gap-2"
+        className={`${
+          mobileTab === 'tiles' ? 'flex' : 'hidden'
+        } sm:flex flex-1 p-3 overflow-y-auto os-scroll flex-col gap-2 min-w-0`}
       >
+        <div className="sm:hidden flex items-center gap-1 mb-1 p-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileTab('apps')}
+            className="flex-1 py-1 rounded text-slate-300"
+          >
+            {language === 'ar' ? 'التطبيقات' : 'Apps'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('tiles')}
+            className="flex-1 py-1 rounded bg-[#0078D7] text-white font-semibold"
+          >
+            {language === 'ar' ? 'الاختصارات' : 'Tiles'}
+          </button>
+        </div>
         <div className="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
           <span>Windows 10 Pro</span>
           <span className="text-sky-400 text-[10px]">{hardware.batteryLevel}%</span>

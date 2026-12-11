@@ -41,6 +41,7 @@ import {
 import { STORE_APP_CATALOG } from '../../core/AppCatalog';
 import { getWallpaperStyle } from '../../core/Wallpapers';
 import { FilePropertiesModal } from '../../apps/SystemToolsApps';
+import { hapticTap } from '../../core/HapticsEngine';
 import { WindowFrame } from './WindowFrame';
 import { StartMenu } from './StartMenu';
 import { Taskbar } from './Taskbar';
@@ -94,6 +95,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
   const showToast = useSimulatorStore((s) => s.showToast);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const lastPointerTypeRef = useRef<string>('mouse');
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
@@ -481,10 +483,10 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
     const rootRect = containerRef.current?.getBoundingClientRect();
     if (!rootRect) return;
     const estH = target.kind === 'desktop' ? 320 : 380;
-    const estW = 248;
+    const estW = Math.min(240, Math.max(180, rootRect.width - 16));
     setContextMenu({
-      x: Math.min(rootRect.width - estW - 8, Math.max(8, e.clientX - rootRect.left)),
-      y: Math.min(rootRect.height - estH - 52, Math.max(8, e.clientY - rootRect.top)),
+      x: Math.max(8, Math.min(rootRect.width - estW - 8, e.clientX - rootRect.left)),
+      y: Math.max(8, Math.min(rootRect.height - estH - 52, e.clientY - rootRect.top)),
       target,
     });
   };
@@ -579,7 +581,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
 
       {/* Desktop Icons Grid */}
       <div
-        className={`p-2.5 pb-12 grid grid-flow-col grid-rows-5 gap-1.5 w-fit max-w-full transition-opacity duration-100 ${
+        className={`p-2 sm:p-2.5 pb-14 grid grid-cols-4 sm:grid-cols-none sm:grid-flow-col sm:grid-rows-5 gap-1 sm:gap-1.5 w-full sm:w-fit max-w-full max-h-full overflow-y-auto os-scroll transition-opacity duration-100 ${
           refreshFlash ? 'opacity-25' : 'opacity-100'
         }`}
       >
@@ -592,9 +594,21 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
             <button
               key={item.key}
               type="button"
+              onPointerDown={(e) => {
+                lastPointerTypeRef.current = e.pointerType || 'mouse';
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setContextMenu(null);
+                if (!nonTouchScreen && lastPointerTypeRef.current !== 'mouse') {
+                  hapticTap('light');
+                  setSelectedIcons([item.key]);
+                  openApp(
+                    item.id,
+                    item.folderId ? { folderId: item.folderId } : undefined,
+                  );
+                  return;
+                }
                 setSelectedIcons((prev) =>
                   e.ctrlKey || e.metaKey
                     ? prev.includes(item.key)
@@ -627,7 +641,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
                 const draggedNodeId = e.dataTransfer.getData('text/plain');
                 if (draggedNodeId) deleteVfsNodes([draggedNodeId]);
               }}
-              className={`${tileSizeCls} rounded-xl flex flex-col items-center gap-1 text-center transition-colors ${
+              className={`w-full sm:${tileSizeCls} rounded-xl p-1 sm:p-1.5 flex flex-col items-center gap-1 text-center transition-colors ${
                 selected
                   ? 'bg-sky-500/40 border border-sky-300/70 shadow'
                   : 'hover:bg-white/12 border border-transparent'
@@ -638,7 +652,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
               >
                 <Icon className={`w-5 h-5 ${item.color}`} />
               </div>
-              <span className="text-xs font-semibold text-white drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.98)] leading-tight line-clamp-2">
+              <span className="text-[11px] sm:text-xs font-semibold text-white drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.98)] leading-tight line-clamp-2">
                 {language === 'ar' ? item.ar : item.en}
               </span>
             </button>
@@ -664,9 +678,18 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
                   moveVfsNodes([draggedId], node.id);
                 }
               }}
+              onPointerDown={(e) => {
+                lastPointerTypeRef.current = e.pointerType || 'mouse';
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setContextMenu(null);
+                if (!nonTouchScreen && lastPointerTypeRef.current !== 'mouse') {
+                  hapticTap('light');
+                  setSelectedIcons([node.id]);
+                  handleOpenVfsNode(node);
+                  return;
+                }
                 setSelectedIcons((prev) =>
                   e.ctrlKey || e.metaKey
                     ? prev.includes(node.id)
@@ -680,7 +703,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
                 setSelectedIcons([node.id]);
                 openContextAt(e, { kind: 'node', nodeId: node.id });
               }}
-              className={`${tileSizeCls} rounded-xl flex flex-col items-center gap-1 text-center cursor-pointer transition-colors ${
+              className={`w-full sm:${tileSizeCls} rounded-xl p-1 sm:p-1.5 flex flex-col items-center gap-1 text-center cursor-pointer transition-colors ${
                 selected
                   ? 'bg-sky-500/40 border border-sky-300/70 shadow'
                   : 'hover:bg-white/12 border border-transparent'
@@ -740,7 +763,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
           dir={language === 'ar' ? 'rtl' : 'ltr'}
           onClick={(e) => e.stopPropagation()}
           style={{ left: contextMenu.x, top: contextMenu.y }}
-          className="absolute z-50 w-60 max-h-[380px] overflow-y-auto os-scroll bg-[#F3F3F3] border border-slate-300 rounded-xl shadow-2xl py-1.5 text-xs text-slate-900"
+          className="absolute z-50 w-[min(240px,calc(100%-16px))] max-h-[380px] overflow-y-auto os-scroll bg-[#F3F3F3] border border-slate-300 rounded-xl shadow-2xl py-1.5 text-xs text-slate-900"
         >
           {contextMenu.target.kind === 'desktop' ? (
             <>
@@ -1415,7 +1438,7 @@ export const DesktopEnvironment: React.FC<DesktopEnvironmentProps> = ({
         <div
           dir={language === 'ar' ? 'rtl' : 'ltr'}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-14 left-3 z-50 w-80 bg-[#F3F3F3] border border-slate-400 rounded-xl shadow-2xl overflow-hidden text-xs text-slate-900"
+          className="absolute bottom-14 left-3 z-50 w-[min(20rem,calc(100%-1.5rem))] bg-[#F3F3F3] border border-slate-400 rounded-xl shadow-2xl overflow-hidden text-xs text-slate-900"
         >
           <div className="bg-white px-3 py-2 border-b border-slate-200 flex items-center justify-between font-semibold">
             <span>{language === 'ar' ? 'تشغيل (Run)' : 'Run'}</span>

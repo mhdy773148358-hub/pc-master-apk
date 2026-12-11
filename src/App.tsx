@@ -179,7 +179,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
       {/* Top Navigation Bar (Compact on Mobile, 3-Zone on Desktop) */}
       {!isImmersive3D && (
-        <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-8 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8 sticky top-0 z-40 pt-safe no-print">
+        <header className="bg-white border-b border-slate-200 px-3 sm:px-8 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8 sticky top-0 z-40 pt-safe no-print">
           {/* Zone 1: Brand Title */}
           <button
             type="button"
@@ -190,10 +190,10 @@ export default function App() {
             className="flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <img
-              src="/app-icon.png"
+              src="/icons/icon-192x192.png?v=20261204"
               alt="PC MASTER"
               referrerPolicy="no-referrer"
-              className="h-8 w-auto rounded-lg object-contain bg-[#0369A1] border border-slate-200 shrink-0"
+              className="h-8 w-8 rounded-lg object-cover bg-[#0369A1] border border-slate-200 shrink-0"
             />
             <span>PC MASTER</span>
           </button>
@@ -486,7 +486,7 @@ export default function App() {
       {!isImmersive3D && (
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe no-print"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 pb-safe no-print shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
         >
           <div className="grid grid-cols-4 h-15">
             <button

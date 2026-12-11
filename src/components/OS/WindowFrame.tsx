@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import { WindowInstance } from '../../types/simulation';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { hapticTap } from '../../core/HapticsEngine';
 import { FileExplorerApp } from '../../apps/FileExplorerApp';
 import { BrowserApp } from '../../apps/BrowserApp';
 import { WriterApp } from '../../apps/WriterApp';
@@ -189,7 +190,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ win, containerRef }) =
       data-pc-window-active={isActive ? 'true' : 'false'}
       onMouseDown={() => focusWindow(win.id)}
       style={style}
-      className={`absolute flex flex-col rounded-xl overflow-hidden bg-white shadow-2xl border transition-shadow ${
+      className={`absolute flex flex-col rounded-xl overflow-hidden bg-white shadow-2xl border ${
         isActive
           ? 'border-sky-500/70 ring-1 ring-sky-500/25'
           : 'border-slate-300/90'
@@ -201,7 +202,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ win, containerRef }) =
         onPointerMove={onHeaderPointerMove}
         onPointerUp={onHeaderPointerUp}
         onDoubleClick={() => toggleMaximizeWindow(win.id)}
-        className={`h-9 flex items-center justify-between border-b select-none cursor-move shrink-0 ${
+        className={`h-10 sm:h-9 flex items-center justify-between border-b select-none cursor-move shrink-0 ${
           isActive
             ? 'bg-[#F3F6FA] text-slate-900 border-slate-200'
             : 'bg-slate-100 text-slate-500 border-slate-200'
@@ -222,6 +223,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ win, containerRef }) =
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              hapticTap('light');
               minimizeWindow(win.id);
             }}
             className="w-10 h-full hover:bg-slate-200/80 flex items-center justify-center transition-colors"
@@ -233,6 +235,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ win, containerRef }) =
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              hapticTap('light');
               toggleMaximizeWindow(win.id);
             }}
             className="w-10 h-full hover:bg-slate-200/80 flex items-center justify-center transition-colors"
@@ -248,6 +251,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ win, containerRef }) =
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              hapticTap('light');
               closeWindow(win.id);
             }}
             className="w-11 h-full hover:bg-[#C42B1C] hover:text-white flex items-center justify-center transition-colors"

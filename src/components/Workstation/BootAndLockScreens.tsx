@@ -77,8 +77,16 @@ export const BootAndLockScreens: React.FC<BootAndLockScreensProps> = ({
 
   if (boot.powerPhase === 'off') {
     if (immersive3D) {
-      // Realistic dark unpowered LCD panel with zero cluttered HUD prompts
-      return <div className="w-full h-full bg-[#06090E] pointer-events-none" />;
+      return (
+        <div className="w-full h-full bg-[#06090E] pointer-events-none flex flex-col items-center justify-center text-slate-500/80 gap-2 p-6 text-center">
+          <Power className="w-8 h-8 text-slate-600" />
+          <span className="text-xs font-medium">
+            {language === 'ar'
+              ? 'اضغط زر التشغيل ⏻ أعلى يسار لوحة المفاتيح'
+              : 'Press the Power button ⏻ at the top-left of the keyboard'}
+          </span>
+        </div>
+      );
     }
 
     return (
@@ -312,14 +320,14 @@ export const BootAndLockScreens: React.FC<BootAndLockScreensProps> = ({
       >
         <div
           className={`mx-auto rounded-xl overflow-hidden bg-[#0369A1] border border-sky-300/60 flex items-center justify-center ${
-            immersive3D ? 'w-14 h-9 mb-1.5' : 'w-20 h-14 mb-2'
+            immersive3D ? 'w-11 h-11 mb-1.5' : 'w-16 h-16 mb-2'
           }`}
         >
           <img
-            src="/app-icon.png"
+            src="/icons/icon-192x192.png?v=20261204"
             alt={learnerName}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-contain"
+            className="w-full h-full object-cover"
           />
         </div>
         <h3 className="text-sm font-semibold">{learnerName}</h3>

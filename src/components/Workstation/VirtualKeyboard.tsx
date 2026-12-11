@@ -243,7 +243,7 @@ export const VirtualKeyboard: React.FC = () => {
         key={k.id}
         type="button"
         onClick={() => handleKeyPress(k)}
-        className={`${k.width || 'flex-1'} h-11 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold flex flex-col items-center justify-center select-none transition-transform active:scale-95 ${
+        className={`${k.width || 'flex-1'} h-10 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold flex flex-col items-center justify-center select-none transition-transform active:scale-95 ${
           isModifierActive || isPressed
             ? 'bg-sky-600 border-sky-300 text-white shadow'
             : k.special
@@ -268,7 +268,7 @@ export const VirtualKeyboard: React.FC = () => {
   return (
     <div
       dir="ltr"
-      className="w-full bg-[#111722] border border-slate-700/80 rounded-xl p-3.5 space-y-2 select-none"
+      className="w-full bg-[#111722] border border-slate-700/80 rounded-xl p-2.5 sm:p-3.5 space-y-2 select-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1 text-xs text-slate-300">
         <span className="font-medium">
@@ -310,59 +310,63 @@ export const VirtualKeyboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Function Keys Row */}
-      <div className="flex gap-1.5">{FN_ROW.map(renderKey)}</div>
-      <div className="flex gap-1.5">{ROW_1.map(renderKey)}</div>
-      <div className="flex gap-1.5">{ROW_2.map(renderKey)}</div>
-      <div className="flex gap-1.5">{ROW_3.map(renderKey)}</div>
-      <div className="flex gap-1.5">{ROW_4.map(renderKey)}</div>
+      <div className="overflow-x-auto os-scroll pb-1">
+        <div className="min-w-[460px] sm:min-w-0 space-y-1.5 sm:space-y-2">
+          {/* Function Keys Row */}
+          <div className="flex gap-1 sm:gap-1.5">{FN_ROW.map(renderKey)}</div>
+          <div className="flex gap-1 sm:gap-1.5">{ROW_1.map(renderKey)}</div>
+          <div className="flex gap-1 sm:gap-1.5">{ROW_2.map(renderKey)}</div>
+          <div className="flex gap-1 sm:gap-1.5">{ROW_3.map(renderKey)}</div>
+          <div className="flex gap-1 sm:gap-1.5">{ROW_4.map(renderKey)}</div>
 
-      {/* Bottom Modifier & Space Row */}
-      <div className="flex gap-1.5">
-        <button
-          type="button"
-          onClick={() => toggleModifier('ctrl')}
-          className={`flex-[1.1] h-11 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold ${
-            activeModifiers.ctrl
-              ? 'bg-sky-600 border-sky-300 text-white'
-              : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
-          }`}
-        >
-          Ctrl
-        </button>
-        <button
-          type="button"
-          onClick={() => triggerVirtualKey('Win')}
-          className="flex-1 h-11 sm:h-12 rounded-lg border bg-slate-800 border-slate-600 text-sky-300 hover:bg-slate-700 text-xs sm:text-sm font-bold"
-          title="Windows Key (Win / Win+R)"
-        >
-          Win
-        </button>
-        <button
-          type="button"
-          onClick={() => toggleModifier('alt')}
-          className={`flex-1 h-11 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold ${
-            activeModifiers.alt
-              ? 'bg-sky-600 border-sky-300 text-white'
-              : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
-          }`}
-        >
-          Alt
-        </button>
-        <button
-          type="button"
-          onClick={() => triggerVirtualKey(' ')}
-          className="flex-[4.2] h-11 sm:h-12 rounded-lg border bg-slate-900 border-slate-600 text-white hover:bg-slate-800 text-xs sm:text-sm font-bold"
-        >
-          {keyboardLang === 'ar' ? 'مسافة (Space)' : 'Space'}
-        </button>
-        <button
-          type="button"
-          onClick={toggleKeyboardLang}
-          className="flex-[1.2] h-11 sm:h-12 rounded-lg border bg-slate-800 border-slate-600 text-sky-200 hover:bg-slate-700 text-xs sm:text-sm font-bold"
-        >
-          AR/EN
-        </button>
+          {/* Bottom Modifier & Space Row */}
+          <div className="flex gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => toggleModifier('ctrl')}
+              className={`flex-[1.1] h-10 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold ${
+                activeModifiers.ctrl
+                  ? 'bg-sky-600 border-sky-300 text-white'
+                  : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+              }`}
+            >
+              Ctrl
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerVirtualKey('Win')}
+              className="flex-1 h-10 sm:h-12 rounded-lg border bg-slate-800 border-slate-600 text-sky-300 hover:bg-slate-700 text-xs sm:text-sm font-bold"
+              title="Windows Key (Win / Win+R)"
+            >
+              Win
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleModifier('alt')}
+              className={`flex-1 h-10 sm:h-12 rounded-lg border text-xs sm:text-sm font-bold ${
+                activeModifiers.alt
+                  ? 'bg-sky-600 border-sky-300 text-white'
+                  : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+              }`}
+            >
+              Alt
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerVirtualKey(' ')}
+              className="flex-[4.2] h-10 sm:h-12 rounded-lg border bg-slate-900 border-slate-600 text-white hover:bg-slate-800 text-xs sm:text-sm font-bold"
+            >
+              {keyboardLang === 'ar' ? 'مسافة (Space)' : 'Space'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleKeyboardLang}
+              className="flex-[1.2] h-10 sm:h-12 rounded-lg border bg-slate-800 border-slate-600 text-sky-200 hover:bg-slate-700 text-xs sm:text-sm font-bold"
+            >
+              AR/EN
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

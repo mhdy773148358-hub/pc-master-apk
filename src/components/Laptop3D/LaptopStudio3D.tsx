@@ -450,12 +450,14 @@ export const LaptopStudio3D: React.FC<LaptopStudio3DProps> = ({
       }
     })();
 
+    const isCompactDevice = typeof window !== 'undefined' && window.innerWidth < 900;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: !isSoftwareGl && !isCompactDevice,
         powerPreference: 'high-performance',
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: !isCompactDevice,
       });
     } catch {
       setWebglUnavailable(true);
@@ -468,8 +470,10 @@ export const LaptopStudio3D: React.FC<LaptopStudio3DProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isCompactDevice ? 1.2 : 1.75),
+    );
+    renderer.shadowMap.enabled = !isSoftwareGl && !isCompactDevice;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setSize(initW, initH);
 
@@ -530,7 +534,7 @@ export const LaptopStudio3D: React.FC<LaptopStudio3DProps> = ({
 
     const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
     keyLight.position.set(-7, 16, 13);
-    keyLight.castShadow = !isSoftwareGl;
+    keyLight.castShadow = !isSoftwareGl && !isCompactDevice;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -12;
     keyLight.shadow.camera.right = 12;
@@ -607,12 +611,18 @@ export const LaptopStudio3D: React.FC<LaptopStudio3DProps> = ({
     const laptopGroup = new THREE.Group();
     scene.add(laptopGroup);
 
-    const silverChassisMat = new THREE.MeshPhysicalMaterial({
-      color: 0xb6bbc2,
-      metalness: 0.72,
-      roughness: 0.34,
-      clearcoat: 0.22,
-    });
+    const silverChassisMat = isCompactDevice
+      ? new THREE.MeshStandardMaterial({
+          color: 0xb6bbc2,
+          metalness: 0.65,
+          roughness: 0.36,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xb6bbc2,
+          metalness: 0.72,
+          roughness: 0.34,
+          clearcoat: 0.22,
+        });
     const bezelBlackMat = new THREE.MeshStandardMaterial({
       color: 0x14171c,
       roughness: 0.45,
@@ -2101,7 +2111,7 @@ export const LaptopStudio3D: React.FC<LaptopStudio3DProps> = ({
     <div
       ref={stageRef}
       data-pc-simulator-stage="true"
-      className="relative w-full h-[calc(100vh-1.5rem)] min-h-[580px] rounded-2xl overflow-hidden bg-[#D9D4CA] border border-slate-300 shadow-2xl select-none"
+      className="relative w-full h-[calc(100dvh-2rem)] min-h-[440px] sm:min-h-[580px] rounded-2xl overflow-hidden bg-[#D9D4CA] border border-slate-300 shadow-2xl select-none"
     >
       {!webglUnavailable ? (
         <>

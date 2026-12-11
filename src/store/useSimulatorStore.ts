@@ -402,6 +402,13 @@ const APP_META: Record<AppId, { ar: string; en: string; w: number; h: number }> 
   pcmirror: { ar: 'الكمبيوتر الحقيقي', en: 'Real PC Control', w: 760, h: 470 },
 };
 
+function getDefaultWorkspaceView(): WorkspaceView {
+  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    return 'workstation';
+  }
+  return 'hardware3d';
+}
+
 let bootTimerRef: number | null = null;
 let batteryTimerRef: number | null = null;
 let persistTimeoutRef: number | null = null;
@@ -541,7 +548,7 @@ export const useSimulatorStore = create<SimulatorStoreState>((set, get) => {
     hydrated: false,
     language: 'ar',
     mainSection: 'home',
-    workspaceView: 'hardware3d',
+    workspaceView: getDefaultWorkspaceView(),
     activeLevelId: 1,
     explainMode: false,
     hardware: { ...INITIAL_HARDWARE_STATE },
@@ -704,7 +711,7 @@ export const useSimulatorStore = create<SimulatorStoreState>((set, get) => {
         progress: { ...INITIAL_PROGRESS },
         flags: { ...INITIAL_FLAGS },
         activeLevelId: 1,
-        workspaceView: 'hardware3d',
+        workspaceView: getDefaultWorkspaceView(),
         contextualBanner: null,
         toastMessage: {
           text:

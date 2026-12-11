@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { CURRICULUM_LEVELS } from '../../core/LearningEngine';
+import { hapticTap } from '../../core/HapticsEngine';
 
 export const HomeDashboard: React.FC = () => {
   const language = useSimulatorStore((s) => s.language);
@@ -47,8 +48,11 @@ export const HomeDashboard: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => setMainSection('simulator')}
-              className="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors"
+              onClick={() => {
+                hapticTap('medium');
+                setMainSection('simulator');
+              }}
+              className="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white text-sm font-semibold flex items-center gap-2 transition-all"
             >
               <Play className="w-4 h-4" />
               <span>
@@ -64,8 +68,11 @@ export const HomeDashboard: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setMainSection('curriculum')}
-              className="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center gap-2 transition-colors"
+              onClick={() => {
+                hapticTap('light');
+                setMainSection('curriculum');
+              }}
+              className="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-sm font-semibold flex items-center gap-2 transition-all"
             >
               <span>{language === 'ar' ? 'تصفح المنهج' : 'Browse Curriculum'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -76,12 +83,12 @@ export const HomeDashboard: React.FC = () => {
         {/* Learner Account Card */}
         <div className="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-16 h-11 rounded-xl bg-[#0369A1] border border-sky-500/40 overflow-hidden flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-[#0369A1] border border-sky-500/40 overflow-hidden flex items-center justify-center shrink-0">
               <img
-                src="/app-icon.png"
+                src="/icons/icon-192x192.png?v=20261204"
                 alt="PC MASTER"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -194,6 +201,7 @@ export const HomeDashboard: React.FC = () => {
                 type="button"
                 disabled={!unlocked}
                 onClick={() => {
+                  hapticTap('light');
                   setActiveLevelId(lvl.id);
                   setMainSection('simulator');
                 }}
